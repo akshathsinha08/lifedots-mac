@@ -31,7 +31,7 @@ function menu() {
   const t = key(new Date()), isDone = cfg.done.includes(t);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: isDone ? '✓ Today done (click to undo)' : 'Mark today done', click() {
-        cfg.done = isDone ? cfg.done.filter(k => k !== t) : [...cfg.done, t]; persist(); apply(); menu(); } },
+      cfg.done = isDone ? cfg.done.filter(k => k !== t) : [...cfg.done, t]; persist(); apply(); menu(); } },
     { label: 'Settings…', click: openSettings },
     { label: 'Update wallpaper now', click: apply },
     { type: 'separator' },
@@ -59,4 +59,5 @@ app.whenReady().then(() => {
   ipcMain.handle('save', (_, c) => { cfg = { ...cfg, ...c }; persist(); apply(); menu(); });
   if (!fs.existsSync(cfgFile())) openSettings();
 });
+
 app.on('window-all-closed', () => {});

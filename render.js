@@ -19,6 +19,14 @@ function build(cfg, now) {
     for (let d = 1; d <= n; d++) cells.push(d < t.getDate() ? 'past' : d === t.getDate() ? 'today' : 'future');
     return { cols: 7, cells, label: `${t.toLocaleString('en', { month: 'long' })} · day ${t.getDate()} of ${n}` };
   }
+  if (cfg.view === 'death') {
+    const total = cfg.lifespan * 365;
+    const lived = Math.floor((t - ymd(cfg.birth)) / DAY);
+    const cols = 200;
+    const n = Math.min(total, 50000);
+    const cells = Array.from({ length: n }, (_, i) => (i < lived ? 'past' : i === lived ? 'today' : 'future'));
+    return { cols, cells, label: `${Math.max(0, total - lived).toLocaleString()} days left` };
+  }
   const y = t.getFullYear();
   const start = new Date(y, 0, 1);
   const n = (new Date(y + 1, 0, 1) - start) / DAY;
@@ -45,15 +53,16 @@ function render(cfg, w, h) {
   const pitch = Math.min((w * 0.6) / cols, (h * 0.68) / rows);
   const gw = pitch * cols, gh = pitch * rows;
   const x0 = (w - gw) / 2, y0 = (h - gh) / 2 - pitch * 0.8, r = pitch * 0.32;
+  const dotR = Math.max(1, Math.min(24, r));
   cells.forEach((s, i) => {
     if (!s) return;
     const cx = x0 + (i % cols + 0.5) * pitch, cy = y0 + (Math.floor(i / cols) + 0.5) * pitch;
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.beginPath(); g.arc(cx, cy, dotR, 0, Math.PI * 2);
     if (s === 'past' || s === 'done') { g.fillStyle = cfg.accent; g.fill(); }
     else if (s === 'missed') { g.fillStyle = cfg.dim; g.fill(); }
     else if (s === 'today') {
       g.fillStyle = cfg.accent; g.fill();
-      g.beginPath(); g.arc(cx, cy, r * 1.6, 0, Math.PI * 2);
+      g.beginPath(); g.arc(cx, cy, dotR * 1.6, 0, Math.PI * 2);
       g.strokeStyle = cfg.accent; g.lineWidth = Math.max(1, r * 0.25); g.stroke();
     } else if (cfg.view === 'habits') { g.strokeStyle = cfg.dim; g.lineWidth = Math.max(1, r * 0.2); g.stroke(); }
     else { g.fillStyle = cfg.dim; g.fill(); }
