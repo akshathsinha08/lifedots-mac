@@ -1,0 +1,31 @@
+{
+  "name": "lifedots-mac",
+  "version": "1.0.0",
+  "description": "Dot-grid wallpaper for your Mac desktop: habits, month, year, life in weeks.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.akshath.lifedots",
+    "productName": "LifeDots",
+    "mac": {
+      "category": "public.app-category.lifestyle",
+      "target": "dmg"
+    },
+    "asarUnpack": [
+      "node_modules/@napi-rs/**"
+    ]
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
