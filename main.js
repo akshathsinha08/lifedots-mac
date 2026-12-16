@@ -47,6 +47,7 @@ app.whenReady().then(() => {
   app.dock.show();
   load();
   createMainWindow();
+  apply();
   scheduleMidnight();
   powerMonitor.on('resume', () => { apply(); scheduleMidnight(); });
   ipcMain.handle('get', () => cfg);

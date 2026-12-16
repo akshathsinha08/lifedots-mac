@@ -112,9 +112,6 @@
   </div>
 
   <script>
-    // IPC communication with main process
-    const { ipcRenderer } = require('electron');
-
     // DOM elements
     const viewSelect = document.getElementById('viewSelect');
     const birthInput = document.getElementById('birthInput');
@@ -127,7 +124,7 @@
     const statusDiv = document.getElementById('status');
 
     // Load current config
-    ipcRenderer.invoke('get').then(cfg => {
+    api.get().then(cfg => {
       cfg = cfg || {};
       viewSelect.value = cfg.view || 'year';
       birthInput.value = cfg.birth || '2007-01-01';
@@ -140,21 +137,27 @@
 
     // Apply changes
     function applyConfig() {
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'Applying...';
       const cfg = {
         view: viewSelect.value,
         birth: birthInput.value,
-        lifespan: parseInt(lifespanInput.value, 10),
+        lifespan: parseInt(lifespanInput.value, 10) || 80,
         accent: accentInput.value,
         bg: bgInput.value,
         dim: dimInput.value,
         label: labelCheckbox.checked
       };
-      ipcRenderer.invoke('save', cfg).then(() => {
-        statusDiv.textContent = 'Wallpaper applied!';
-        setTimeout(() => statusDiv.textContent = '', 2000);
+      api.save(cfg).then(() => {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply Wallpaper';
+        statusDiv.textContent = '✓ Wallpaper applied successfully!';
+        setTimeout(() => statusDiv.textContent = '', 3000);
       }).catch(err => {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply Wallpaper';
         statusDiv.textContent = 'Error applying: ' + err.message;
-        setTimeout(() => statusDiv.textContent = '', 2000);
+        setTimeout(() => statusDiv.textContent = '', 3000);
       });
     }
 
