@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeDots</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --fg: #f4f4f5;
+      --muted: #71717a;
+      --accent: #1acb79;
+      --dim: #2a2a30;
+    }
+    * { box-sizing: border; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+    .header { padding: 2rem; text-align: center; }
+    .header h1 { margin: 0; font-size: 2rem; }
+    .header p { color: var(--muted); margin: 0.5rem 0 1rem; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+    .section { margin-bottom: 2rem; }
+    .section h2 { color: var(--accent); border-bottom: 1px solid var(--dim); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+    .setting { margin-bottom: 1rem; }
+    .setting label { display: block; margin-bottom: 0.3rem; }
+    .setting.color-input { display: flex; align-items: center; gap: 0.5rem; }
+    .setting.color-input input { width: 6rem; }
+    .btn { padding: 0.6rem 1.2rem; background: var(--accent); color: #09090b; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+    .btn:hover { background: #16a46b; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .preview { border: 1px solid var(--dim); padding: 1rem; background: var(--bg); margin-top: 1rem; }
+    .preview img { max-width: 100%; height: auto; }
+    .status { margin-top: 1rem; padding: 1rem; background: var(--dim); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>LifeDots</h1>
+    <p>Your habits, months, years & life in days — as a desktop wallpaper</p>
+  </div>
+
+  <div class="container">
+    <!-- View selector -->
+    <div class="section">
+      <h2>View</h2>
+      <div class="setting">
+        <label>Select view:</label>
+        <select id="viewSelect">
+          <option value="year">Year (weeks)</option>
+          <option value="month">Month</option>
+          <option value="life">Life in days</option>
+          <option value="death">Life in days (reverse)</option>
+          <option value="habits">Habits</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Birth date -->
+    <div class="section">
+      <h2>Birth Date</h2>
+      <div class="setting">
+        <label>Born:</label>
+        <input type="date" id="birthInput">
+      </div>
+    </div>
+
+    <!-- Lifespan -->
+    <div class="section">
+      <h2>Lifespan</h2>
+      <div class="setting">
+        <label>Years:</label>
+        <input type="number" id="lifespanInput" min="1" max="120" value="80">
+      </div>
+    </div>
+
+    <!-- Colors -->
+    <div class="section">
+      <h2>Colors</h2>
+      <div class="setting">
+        <label>Accent:</label>
+        <div class="color-input">
+          <input type="color" id="accentInput" value="#1acb79">
+        </div>
+      </div>
+      <div class="setting">
+        <label>Background:</label>
+        <div class="color-input">
+          <input type="color" id="bgInput" value="#09090b">
+        </div>
+      </div>
+      <div class="setting">
+        <label>Dim:</label>
+        <div class="color-input">
+          <input type="color" id="dimInput" value="#2a2a30">
+        </div>
+      </div>
+    </div>
+
+    <!-- Label -->
+    <div class="section">
+      <h2>Label</h2>
+      <div class="setting">
+        <label><input type="checkbox" id="labelCheckbox" checked> Show label</label>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="section" style="text-align: center; margin-top: 2rem;">
+      <button class="btn" id="applyBtn">Apply Wallpaper</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    // IPC communication with main process
+    const { ipcRenderer } = require('electron');
+
+    // DOM elements
+    const viewSelect = document.getElementById('viewSelect');
+    const birthInput = document.getElementById('birthInput');
+    const lifespanInput = document.getElementById('lifespanInput');
+    const accentInput = document.getElementById('accentInput');
+    const bgInput = document.getElementById('bgInput');
+    const dimInput = document.getElementById('dimInput');
+    const labelCheckbox = document.getElementById('labelCheckbox');
+    const applyBtn = document.getElementById('applyBtn');
+    const statusDiv = document.getElementById('status');
+
+    // Load current config
+    ipcRenderer.invoke('get').then(cfg => {
+      cfg = cfg || {};
+      viewSelect.value = cfg.view || 'year';
+      birthInput.value = cfg.birth || '2007-01-01';
+      lifespanInput.value = cfg.lifespan || 80;
+      accentInput.value = cfg.accent || '#1acb79';
+      bgInput.value = cfg.bg || '#09090b';
+      dimInput.value = cfg.dim || '#2a2a30';
+      labelCheckbox.checked = cfg.label !== false;
+    }).catch(err => console.error('Failed to load config:', err));
+
+    // Apply changes
+    function applyConfig() {
+      const cfg = {
+        view: viewSelect.value,
+        birth: birthInput.value,
+        lifespan: parseInt(lifespanInput.value, 10),
+        accent: accentInput.value,
+        bg: bgInput.value,
+        dim: dimInput.value,
+        label: labelCheckbox.checked
+      };
+      ipcRenderer.invoke('save', cfg).then(() => {
+        statusDiv.textContent = 'Wallpaper applied!';
+        setTimeout(() => statusDiv.textContent = '', 2000);
+      }).catch(err => {
+        statusDiv.textContent = 'Error applying: ' + err.message;
+        setTimeout(() => statusDiv.textContent = '', 2000);
+      });
+    }
+
+    applyBtn.addEventListener('click', applyConfig);
+  </script>
+</body>
+</html>
