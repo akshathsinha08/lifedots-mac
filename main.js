@@ -4,7 +4,7 @@ const { render, key } = require('./render');
 
 const defaults = { view: 'year', birth: '2007-01-01', lifespan: 80, accent: '#f4f4f5',
   bg: '#09090b', dim: '#2a2a30', label: true, done: [] };
-let cfg = { ...defaults }, tray, win, timer;
+let cfg = { ...defaults }, win, timer;
 const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 const load = () => { try { cfg = { ...defaults, ...JSON.parse(fs.readFileSync(cfgFile())) }; } catch {} };
 const persist = () => fs.writeFileSync(cfgFile(), JSON.stringify(cfg));
@@ -27,37 +27,30 @@ function scheduleMidnight() {
   timer = setTimeout(() => { apply(); scheduleMidnight(); }, next - n);
 }
 
-function menu() {
-  const t = key(new Date()), isDone = cfg.done.includes(t);
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: isDone ? '✓ Today done (click to undo)' : 'Mark today done', click() {
-      cfg.done = isDone ? cfg.done.filter(k => k !== t) : [...cfg.done, t]; persist(); apply(); menu(); } },
-    { label: 'Settings…', click: openSettings },
-    { label: 'Update wallpaper now', click: apply },
-    { type: 'separator' },
-    { label: 'Launch at login', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
-      click: i => app.setLoginItemSettings({ openAtLogin: i.checked }) },
-    { role: 'quit' },
-  ]));
+function createMainWindow() {
+  win = new BrowserWindow({ width: 1000, height: 700, resizable: true, title: 'LifeDots',
+    backgroundColor: '#09090b', webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    show: true });
+  win.loadFile('index.html');
+  win.on('closed', () => { win = null; });
 }
 
 function openSettings() {
-  if (win) return win.show();
-  win = new BrowserWindow({ width: 380, height: 560, resizable: false, title: 'LifeDots',
+  if (win) { win.show(); return; }
+  win = new BrowserWindow({ width: 380, height: 560, resizable: false, title: 'LifeDots Settings',
     backgroundColor: '#09090b', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   win.loadFile('settings.html');
-  win.on('closed', () => (win = null));
+  win.on('closed', () => { win = null; if (!fs.existsSync(cfgFile())) createMainWindow(); });
 }
 
 app.whenReady().then(() => {
-  app.dock.hide();
+  app.dock.show();
   load();
-  tray = new Tray(nativeImage.createEmpty()); tray.setTitle('●');
-  menu(); apply(); scheduleMidnight();
-  powerMonitor.on('resume', () => { apply(); scheduleMidnight(); menu(); });
+  createMainWindow();
+  scheduleMidnight();
+  powerMonitor.on('resume', () => { apply(); scheduleMidnight(); });
   ipcMain.handle('get', () => cfg);
-  ipcMain.handle('save', (_, c) => { cfg = { ...cfg, ...c }; persist(); apply(); menu(); });
-  if (!fs.existsSync(cfgFile())) openSettings();
+  ipcMain.handle('save', (_, c) => { cfg = { ...cfg, ...c }; persist(); apply(); });
 });
 
 app.on('window-all-closed', () => {});
