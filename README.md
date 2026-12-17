@@ -8,9 +8,11 @@ Your life, visualized as dots on your wallpaper. Every dot is a day. See how man
 
 ## 📸 Screenshots
 
-| macOS |
+| macOS | 
 | :---: |
-| <img src="https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/life.png" width="300"> |
+| ![LifeDots - Monsoon theme](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/life.png) |
+| ![LifeDots - Paper theme](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/paper.png) |
+| ![LifeDots wallpaper on desktop](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/desktop.png) |
 
 ---
 
@@ -62,6 +64,8 @@ npm start
 - Five view previews and six themes (plus custom colors)
 - Drag the caption to move it; reset it any time
 - Habit tracking: "Mark today done" in the window or the ● menu
+
+---
 
 ## 📦 Platform Notes
 
