@@ -1,167 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LifeDots</title>
-  <style>
-    :root {
-      --bg: #09090b;
-      --fg: #f4f4f5;
-      --muted: #71717a;
-      --accent: #1acb79;
-      --dim: #2a2a30;
-    }
-    * { box-sizing: border; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-    .header { padding: 2rem; text-align: center; }
-    .header h1 { margin: 0; font-size: 2rem; }
-    .header p { color: var(--muted); margin: 0.5rem 0 1rem; }
-    .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
-    .section { margin-bottom: 2rem; }
-    .section h2 { color: var(--accent); border-bottom: 1px solid var(--dim); padding-bottom: 0.5rem; margin-bottom: 1rem; }
-    .setting { margin-bottom: 1rem; }
-    .setting label { display: block; margin-bottom: 0.3rem; }
-    .setting.color-input { display: flex; align-items: center; gap: 0.5rem; }
-    .setting.color-input input { width: 6rem; }
-    .btn { padding: 0.6rem 1.2rem; background: var(--accent); color: #09090b; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-    .btn:hover { background: #16a46b; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .preview { border: 1px solid var(--dim); padding: 1rem; background: var(--bg); margin-top: 1rem; }
-    .preview img { max-width: 100%; height: auto; }
-    .status { margin-top: 1rem; padding: 1rem; background: var(--dim); border-radius: 4px; }
-  </style>
+<meta charset="UTF-8">
+<title>LifeDots</title>
+<style>
+:root{--accent:#f4f4f5;--line:#ffffff14;--muted:#9a9aa5;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:13px -apple-system,system-ui,sans-serif;background:#101013;color:#f2f2f4;height:100vh;display:grid;grid-template-columns:300px 1fr;overflow:hidden;user-select:none}
+aside{background:#17171b;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding-top:44px;-webkit-app-region:drag}
+aside>*{-webkit-app-region:no-drag}
+.scroll{overflow-y:auto;flex:1;padding:0 20px 20px}
+h1{font-size:22px;letter-spacing:-.02em;padding:0 20px 18px}
+h2{font-size:13px;margin:22px 0 10px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#202026;border-radius:10px;padding:8px}
+button:hover{border-color:#ffffff40}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
+.swatch{display:flex;justify-content:center;gap:4px;padding:8px;border-radius:6px;margin-bottom:5px}
+.swatch i{width:9px;height:9px;border-radius:50%}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;color:var(--muted)}
+input,select{font:inherit;color:#f2f2f4;background:#202026;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:150px}
+input[type=color]{width:44px;height:30px;padding:3px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.foot{padding:14px 20px 18px;border-top:1px solid var(--line)}
+.primary{width:100%;background:var(--accent);color:#101013;font-weight:600;padding:11px;border:0}
+.primary:disabled{opacity:.6;cursor:wait}
+#status{min-height:17px;margin-top:8px;color:var(--muted);text-align:center}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:44px 32px 24px;gap:20px;background:radial-gradient(ellipse at 50% 30%,#1d1d23,#101013 70%)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#screen{display:block;border-radius:12px;border:6px solid #050506;box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff1f;touch-action:none}
+#screen.movable{cursor:grab}
+#views{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#views canvas{width:100%;display:block;border-radius:6px;margin-bottom:6px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>LifeDots</h1>
-    <p>Your habits, months, years & life in days — as a desktop wallpaper</p>
+<aside>
+  <h1>LifeDots</h1>
+  <div class="scroll">
+    <h2>Theme</h2>
+    <div class="themes" id="themes"></div>
+    <label>Dots <input type="color" id="accent"></label>
+    <label>Background <input type="color" id="bg"></label>
+    <label>Empty dots <input type="color" id="dim"></label>
+    <div id="lifeBox">
+      <h2>Your life</h2>
+      <label>Birth date <input type="date" id="birth" min="1900-01-01"></label>
+      <label>Lifespan (years) <input type="number" id="lifespan" min="1" max="120"></label>
+    </div>
+    <div id="habitBox">
+      <h2>Habit</h2>
+      <button id="today" style="width:100%"></button>
+    </div>
+    <h2>Caption</h2>
+    <label>Show caption <input type="checkbox" id="label"></label>
+    <div id="capBox">
+      <label>Size <input type="range" id="labelSize" min="10" max="72"></label>
+      <label>Alignment <select id="labelAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+      <label>Drag it on the preview <button id="reset">Reset position</button></label>
+    </div>
   </div>
-
-  <div class="container">
-    <!-- View selector -->
-    <div class="section">
-      <h2>View</h2>
-      <div class="setting">
-        <label>Select view:</label>
-        <select id="viewSelect">
-          <option value="year">Year (weeks)</option>
-          <option value="month">Month</option>
-          <option value="life">Life in days</option>
-          <option value="death">Life in days (reverse)</option>
-          <option value="habits">Habits</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Birth date -->
-    <div class="section">
-      <h2>Birth Date</h2>
-      <div class="setting">
-        <label>Born:</label>
-        <input type="date" id="birthInput">
-      </div>
-    </div>
-
-    <!-- Lifespan -->
-    <div class="section">
-      <h2>Lifespan</h2>
-      <div class="setting">
-        <label>Years:</label>
-        <input type="number" id="lifespanInput" min="1" max="120" value="80">
-      </div>
-    </div>
-
-    <!-- Colors -->
-    <div class="section">
-      <h2>Colors</h2>
-      <div class="setting">
-        <label>Accent:</label>
-        <div class="color-input">
-          <input type="color" id="accentInput" value="#1acb79">
-        </div>
-      </div>
-      <div class="setting">
-        <label>Background:</label>
-        <div class="color-input">
-          <input type="color" id="bgInput" value="#09090b">
-        </div>
-      </div>
-      <div class="setting">
-        <label>Dim:</label>
-        <div class="color-input">
-          <input type="color" id="dimInput" value="#2a2a30">
-        </div>
-      </div>
-    </div>
-
-    <!-- Label -->
-    <div class="section">
-      <h2>Label</h2>
-      <div class="setting">
-        <label><input type="checkbox" id="labelCheckbox" checked> Show label</label>
-      </div>
-    </div>
-
-    <!-- Actions -->
-    <div class="section" style="text-align: center; margin-top: 2rem;">
-      <button class="btn" id="applyBtn">Apply Wallpaper</button>
-    </div>
-
-    <div class="status" id="status"></div>
+  <div class="foot">
+    <button class="primary" id="go">Set as wallpaper</button>
+    <div id="status" role="status"></div>
   </div>
+</aside>
+<main>
+  <div class="stage" id="stage"><canvas id="screen" aria-label="Wallpaper preview"></canvas></div>
+  <div id="views"></div>
+</main>
+<script src="shared.js"></script>
+<script>
+const { VIEWS, THEMES, clean, draw } = Dots;
+const $ = id => document.getElementById(id);
+const FIELDS = ['accent', 'bg', 'dim', 'birth', 'lifespan', 'labelSize', 'labelAlign'];
+let cfg, scr = { w: 2560, h: 1600 }, caption, dragging = null, frame = 0;
 
-  <script>
-    // DOM elements
-    const viewSelect = document.getElementById('viewSelect');
-    const birthInput = document.getElementById('birthInput');
-    const lifespanInput = document.getElementById('lifespanInput');
-    const accentInput = document.getElementById('accentInput');
-    const bgInput = document.getElementById('bgInput');
-    const dimInput = document.getElementById('dimInput');
-    const labelCheckbox = document.getElementById('labelCheckbox');
-    const applyBtn = document.getElementById('applyBtn');
-    const statusDiv = document.getElementById('status');
+function paint(canvas, c, cssW) {
+  const cssH = cssW * scr.h / scr.w, dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+  const g = canvas.getContext('2d');
+  g.scale(canvas.width / scr.w, canvas.height / scr.h);
+  return draw(g, c, scr.w, scr.h);
+}
 
-    // Load current config
-    api.get().then(cfg => {
-      cfg = cfg || {};
-      viewSelect.value = cfg.view || 'year';
-      birthInput.value = cfg.birth || '2007-01-01';
-      lifespanInput.value = cfg.lifespan || 80;
-      accentInput.value = cfg.accent || '#1acb79';
-      bgInput.value = cfg.bg || '#09090b';
-      dimInput.value = cfg.dim || '#2a2a30';
-      labelCheckbox.checked = cfg.label !== false;
-    }).catch(err => console.error('Failed to load config:', err));
+function render() {
+  frame = 0;
+  const safe = clean(cfg), stage = $('stage'), screen = $('screen');
+  const w = Math.max(100, Math.min(stage.clientWidth - 12, (stage.clientHeight - 12) * scr.w / scr.h));
+  screen.style.width = w + 12 + 'px'; screen.style.height = w * scr.h / scr.w + 12 + 'px';
+  caption = paint(screen, safe, w);
+  screen.classList.toggle('movable', !!caption);
+  for (const b of $('views').children) {
+    const c = b.firstChild;
+    paint(c, { ...safe, view: b.dataset.view, label: false }, b.clientWidth - 18);
+    c.style.width = '100%';
+    b.setAttribute('aria-pressed', b.dataset.view === safe.view);
+  }
+  for (const b of $('themes').children) {
+    const [a, bg, dim] = THEMES[b.dataset.theme];
+    b.setAttribute('aria-pressed', a === safe.accent && bg === safe.bg && dim === safe.dim);
+  }
+  document.documentElement.style.setProperty('--accent', luminance(safe.accent) < 90 ? '#e8e6e1' : safe.accent);
+  $('lifeBox').hidden = !['life', 'death'].includes(safe.view);
+  $('habitBox').hidden = safe.view !== 'habits';
+  $('capBox').hidden = !safe.label;
+  $('today').textContent = safe.done.includes(Dots.key(new Date())) ? 'Done today ✓ (undo)' : 'Mark today done';
+}
+const luminance = hex => { const n = parseInt(hex.slice(1), 16); return .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255); };
+const update = () => { frame ||= requestAnimationFrame(render); };
+const change = patch => { Object.assign(cfg, patch); $('status').textContent = 'Preview only. Set as wallpaper to apply.'; update(); };
+const fill = () => { FIELDS.forEach(f => { $(f).value = cfg[f]; }); $('label').checked = cfg.label; };
 
-    // Apply changes
-    function applyConfig() {
-      applyBtn.disabled = true;
-      applyBtn.textContent = 'Applying...';
-      const cfg = {
-        view: viewSelect.value,
-        birth: birthInput.value,
-        lifespan: parseInt(lifespanInput.value, 10) || 80,
-        accent: accentInput.value,
-        bg: bgInput.value,
-        dim: dimInput.value,
-        label: labelCheckbox.checked
-      };
-      api.save(cfg).then(() => {
-        applyBtn.disabled = false;
-        applyBtn.textContent = 'Apply Wallpaper';
-        statusDiv.textContent = '✓ Wallpaper applied successfully!';
-        setTimeout(() => statusDiv.textContent = '', 3000);
-      }).catch(err => {
-        applyBtn.disabled = false;
-        applyBtn.textContent = 'Apply Wallpaper';
-        statusDiv.textContent = 'Error applying: ' + err.message;
-        setTimeout(() => statusDiv.textContent = '', 3000);
-      });
-    }
+for (const [name, [a, bg, dim]] of Object.entries(THEMES)) {
+  const b = document.createElement('button');
+  b.dataset.theme = name;
+  b.innerHTML = `<div class="swatch" style="background:${bg}"><i style="background:${a}"></i><i style="background:${a}"></i><i style="background:${dim}"></i></div>${name}`;
+  b.onclick = () => { change({ accent: a, bg, dim }); fill(); };
+  $('themes').append(b);
+}
+for (const [view, name] of Object.entries(VIEWS)) {
+  const b = document.createElement('button');
+  b.dataset.view = view;
+  b.append(document.createElement('canvas'), name);
+  b.onclick = () => change({ view });
+  $('views').append(b);
+}
 
-    applyBtn.addEventListener('click', applyConfig);
-  </script>
+FIELDS.forEach(f => $(f).addEventListener('input', () => change({ [f]: $(f).value })));
+$('birth').max = Dots.key(new Date());
+['birth', 'lifespan'].forEach(f => $(f).addEventListener('change', () => { cfg[f] = clean(cfg)[f]; fill(); update(); }));
+$('label').onchange = () => change({ label: $('label').checked });
+$('reset').onclick = e => { e.preventDefault(); change({ capX: null, capY: null }); };
+
+const point = e => {
+  const r = $('screen').getBoundingClientRect();
+  return { x: (e.clientX - r.left - 6) / (r.width - 12), y: (e.clientY - r.top - 6) / (r.height - 12) };
+};
+const limit = v => Math.min(.97, Math.max(.03, v));
+$('screen').onpointerdown = e => {
+  if (!caption) return;
+  const p = point(e), x = caption.x / scr.w, y = caption.y / scr.h;
+  if (Math.abs(p.x - x) > .25 || Math.abs(p.y - y) > .08) return;
+  dragging = { dx: p.x - x, dy: p.y - y };
+  $('screen').setPointerCapture(e.pointerId);
+};
+$('screen').onpointermove = e => {
+  if (!dragging) return;
+  const p = point(e);
+  change({ capX: limit(p.x - dragging.dx), capY: limit(p.y - dragging.dy) });
+};
+$('screen').onpointerup = $('screen').onpointercancel = () => { dragging = null; };
+
+$('today').onclick = async () => {
+  try { cfg.done = (await api.toggleToday()).done; update(); }
+  catch (e) { $('status').textContent = e.message.replace(/^.*Error: /, ''); }
+};
+$('go').onclick = async () => {
+  const { done, ...rest } = clean(cfg);
+  $('go').disabled = true; $('status').textContent = 'Setting wallpaper…';
+  try { await api.save(rest); $('status').textContent = 'Wallpaper set'; }
+  catch (e) { $('status').textContent = e.message.replace(/^.*Error: /, ''); }
+  $('go').disabled = false;
+};
+
+api.get().then(c => {
+  scr = c.screen; cfg = clean(c); delete cfg.screen;
+  fill(); update();
+  new ResizeObserver(update).observe($('stage'));
+});
+api.onChange(c => { if (cfg) { cfg.done = c.done; update(); } });
+</script>
 </body>
 </html>

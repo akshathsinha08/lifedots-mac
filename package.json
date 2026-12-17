@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --mac --windows"
+    "build": "electron-builder --mac"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.65"
@@ -20,10 +20,6 @@
     "mac": {
       "category": "public.app-category.lifestyle",
       "target": "dmg"
-    },
-    "windows": {
-      "target": "exe",
-      "icon": "assets/lifedots.ico"
     },
     "asarUnpack": [
       "node_modules/@napi-rs/**"
