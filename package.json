@@ -1,11 +1,11 @@
 {
   "name": "lifedots-mac",
-  "version": "1.0.0",
-  "description": "Dot-grid wallpaper for your Mac or Windows desktop: habits, month, year, life in weeks.",
+  "version": "1.1.0",
+  "description": "A dot-grid wallpaper for macOS and Windows: your year, month, habits and whole life as dots.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --mac"
+    "build": "electron-builder"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.65"
@@ -19,13 +19,36 @@
     "productName": "LifeDots",
     "mac": {
       "category": "public.app-category.lifestyle",
-      "target": "dmg"
+      "target": "dmg",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "LifeDots uses System Events to set your desktop wallpaper."
+      }
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
     },
     "asarUnpack": [
       "node_modules/@napi-rs/**"
-    ]
+    ],
+    "files": [
+      "main.js",
+      "shared.js",
+      "render.js",
+      "preload.js",
+      "index.html",
+      "build/icon.png",
+      "package.json"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
   "allowScripts": {
     "electron@33.4.11": true
-  }
+  },
+  "author": "Akshath Sinha",
+  "license": "MIT",
+  "homepage": "https://github.com/akshathsinha08/lifedots-mac"
 }

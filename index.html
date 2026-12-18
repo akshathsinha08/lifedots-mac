@@ -4,63 +4,90 @@
 <meta charset="UTF-8">
 <title>LifeDots</title>
 <style>
-:root{--accent:#f4f4f5;--line:#ffffff14;--muted:#9a9aa5;color-scheme:dark}
+:root{--accent:#f4f4f5;--line:#ffffff14;--muted:#9a9aa5;--top:44px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+body[data-platform=win32]{--top:36px}
 *{box-sizing:border-box;margin:0}
-body{font:13px -apple-system,system-ui,sans-serif;background:#101013;color:#f2f2f4;height:100vh;display:grid;grid-template-columns:300px 1fr;overflow:hidden;user-select:none}
-aside{background:#17171b;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding-top:44px;-webkit-app-region:drag}
-aside>*{-webkit-app-region:no-drag}
+body{font:13px "Segoe UI Variable","Segoe UI",-apple-system,system-ui,sans-serif;background:#101013;color:#f2f2f4;height:100vh;display:grid;grid-template-columns:300px 1fr;overflow:hidden;user-select:none}
+aside{background:#17171b;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding-top:var(--top);-webkit-app-region:drag}
+aside>*,main *{-webkit-app-region:no-drag}
 .scroll{overflow-y:auto;flex:1;padding:0 20px 20px}
-h1{font-size:22px;letter-spacing:-.02em;padding:0 20px 18px}
-h2{font-size:13px;margin:22px 0 10px}
+h1{font-size:22px;letter-spacing:-.02em;padding:0 20px 14px;display:flex;align-items:center;gap:10px}
+h1 i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:breathe 3s ease-in-out infinite}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#202026;border-radius:10px;padding:8px}
-button:hover{border-color:#ffffff40}
-button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#202026;border-radius:10px;padding:8px;transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
+button:hover{border-color:#ffffff40;transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 22px -8px var(--accent)}
 :focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
 .swatch{display:flex;justify-content:center;gap:4px;padding:8px;border-radius:6px;margin-bottom:5px}
 .swatch i{width:9px;height:9px;border-radius:50%}
 label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;color:var(--muted)}
-input,select{font:inherit;color:#f2f2f4;background:#202026;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:150px}
+input,select{font:inherit;color:#f2f2f4;background:#202026;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:150px;transition:border-color .2s}
+input:hover,select:hover{border-color:#ffffff40}
 input[type=color]{width:44px;height:30px;padding:3px}
 input[type=range]{padding:0;accent-color:var(--accent)}
 input[type=checkbox]{width:auto;accent-color:var(--accent)}
 .foot{padding:14px 20px 18px;border-top:1px solid var(--line)}
-.primary{width:100%;background:var(--accent);color:#101013;font-weight:600;padding:11px;border:0}
+.primary{width:100%;background:var(--accent);color:#101013;font-weight:600;padding:11px;border:0;position:relative;overflow:hidden}
+.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff70 50%,transparent 70%);transform:translateX(-120%)}
+.primary:hover::after{transform:translateX(120%);transition:transform .7s var(--ease)}
 .primary:disabled{opacity:.6;cursor:wait}
-#status{min-height:17px;margin-top:8px;color:var(--muted);text-align:center}
-main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:44px 32px 24px;gap:20px;background:radial-gradient(ellipse at 50% 30%,#1d1d23,#101013 70%)}
+#status{min-height:17px;margin-top:8px;color:var(--muted);text-align:center;transition:color .2s}
+#status.err{color:#ff8a80}#status.ok{color:#7be0a8}
+main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:var(--top) 32px 24px;gap:16px;background:#101013;overflow:hidden}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:var(--accent);filter:blur(120px);opacity:.1;pointer-events:none;transition:background .6s}
+.glow.a{top:-160px;left:-120px;animation:drift 22s ease-in-out infinite alternate}
+.glow.b{bottom:-220px;right:-140px;animation:drift 28s ease-in-out infinite alternate-reverse}
+main>*:not(.glow){position:relative}
+.stats{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+#big{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#sub{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex-basis:100%;height:3px;background:#ffffff12;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width 1s var(--ease)}
 .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;line-height:0;animation:rise .8s var(--ease) both}
 #screen{display:block;border-radius:12px;border:6px solid #050506;box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff1f;touch-action:none}
-#screen.movable{cursor:grab}
+#screen.movable{cursor:grab}#screen.drag{cursor:grabbing}
+#ping{position:absolute;width:0;height:0;color:var(--accent);pointer-events:none}
+#ping::before,#ping::after{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px;border:1.5px solid currentColor;border-radius:50%;opacity:0;animation:ping 2.6s ease-out infinite}
+#ping::after{animation-delay:1.3s}
 #views{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#views button{animation:rise .7s var(--ease) both}
 #views canvas{width:100%;display:block;border-radius:6px;margin-bottom:6px}
+.scroll>*{animation:rise .6s var(--ease) both}
 [hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes breathe{50%{opacity:.45;transform:scale(.8)}}
+@keyframes ping{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes drift{to{transform:translate(160px,90px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <aside>
-  <h1>LifeDots</h1>
+  <h1><i></i>LifeDots</h1>
   <div class="scroll">
-    <h2>Theme</h2>
-    <div class="themes" id="themes"></div>
-    <label>Dots <input type="color" id="accent"></label>
-    <label>Background <input type="color" id="bg"></label>
-    <label>Empty dots <input type="color" id="dim"></label>
+    <div><h2>Theme</h2><div class="themes" id="themes"></div></div>
+    <div>
+      <label>Dots <input type="color" id="accent"></label>
+      <label>Background <input type="color" id="bg"></label>
+      <label>Empty dots <input type="color" id="dim"></label>
+    </div>
     <div id="lifeBox">
       <h2>Your life</h2>
       <label>Birth date <input type="date" id="birth" min="1900-01-01"></label>
       <label>Lifespan (years) <input type="number" id="lifespan" min="1" max="120"></label>
     </div>
-    <div id="habitBox">
-      <h2>Habit</h2>
-      <button id="today" style="width:100%"></button>
-    </div>
-    <h2>Caption</h2>
-    <label>Show caption <input type="checkbox" id="label"></label>
-    <div id="capBox">
-      <label>Size <input type="range" id="labelSize" min="10" max="72"></label>
-      <label>Alignment <select id="labelAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
-      <label>Drag it on the preview <button id="reset">Reset position</button></label>
+    <div id="habitBox"><h2>Habit</h2><button id="today" style="width:100%"></button></div>
+    <div>
+      <h2>Caption</h2>
+      <label>Show caption <input type="checkbox" id="label"></label>
+      <div id="capBox">
+        <label>Size <input type="range" id="labelSize" min="10" max="72"></label>
+        <label>Alignment <select id="labelAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+        <label>Drag it on the preview <button id="reset">Reset position</button></label>
+      </div>
     </div>
   </div>
   <div class="foot">
@@ -69,22 +96,41 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:44px 32
   </div>
 </aside>
 <main>
-  <div class="stage" id="stage"><canvas id="screen" aria-label="Wallpaper preview"></canvas></div>
+  <div class="glow a"></div><div class="glow b"></div>
+  <div class="stats"><div id="big"></div><div id="sub"></div><div class="bar"><i id="fill"></i></div></div>
+  <div class="stage" id="stage"><div class="frame" id="frame"><canvas id="screen" aria-label="Wallpaper preview"></canvas><div id="ping"></div></div></div>
   <div id="views"></div>
 </main>
 <script src="shared.js"></script>
 <script>
-const { VIEWS, THEMES, clean, draw } = Dots;
+const { VIEWS, THEMES, clean, draw, build } = Dots;
 const $ = id => document.getElementById(id);
 const FIELDS = ['accent', 'bg', 'dim', 'birth', 'lifespan', 'labelSize', 'labelAlign'];
-let cfg, scr = { w: 2560, h: 1600 }, caption, dragging = null, frame = 0;
+const CAPTION = ['capX', 'capY', 'labelSize', 'labelAlign', 'label'];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cfg, scr = { w: 2560, h: 1600 }, info = {}, dragging = null, frame = 0, mainOnly = false, reveal = false, shownNum = null;
 
-function paint(canvas, c, cssW) {
+function paint(canvas, c, cssW, anim) {
   const cssH = cssW * scr.h / scr.w, dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
   const g = canvas.getContext('2d');
   g.scale(canvas.width / scr.w, canvas.height / scr.h);
-  return draw(g, c, scr.w, scr.h);
+  return draw(g, c, scr.w, scr.h, anim);
+}
+const luminance = hex => { const n = parseInt(hex.slice(1), 16); return .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255); };
+
+// Counts the first number in the headline up (or down) to its new value.
+function headline(text) {
+  const m = text.match(/^([\d,]+)(.*)$/), big = $('big');
+  if (!m || still) { big.textContent = text; shownNum = m ? +m[1].replace(/,/g, '') : null; return; }
+  const to = +m[1].replace(/,/g, ''), from = shownNum ?? to, t0 = performance.now();
+  shownNum = to;
+  const step = t => {
+    const p = Math.min(1, (t - t0) / 700), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    big.textContent = v.toLocaleString('en-IN') + m[2];
+    if (p < 1 && shownNum === to) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function render() {
@@ -92,49 +138,79 @@ function render() {
   const safe = clean(cfg), stage = $('stage'), screen = $('screen');
   const w = Math.max(100, Math.min(stage.clientWidth - 12, (stage.clientHeight - 12) * scr.w / scr.h));
   screen.style.width = w + 12 + 'px'; screen.style.height = w * scr.h / scr.w + 12 + 'px';
-  caption = paint(screen, safe, w);
-  screen.classList.toggle('movable', !!caption);
-  for (const b of $('views').children) {
-    const c = b.firstChild;
-    paint(c, { ...safe, view: b.dataset.view, label: false }, b.clientWidth - 18);
-    c.style.width = '100%';
-    b.setAttribute('aria-pressed', b.dataset.view === safe.view);
+  const cells = build(safe).cells.length, fx = reveal && !still;
+  if (fx && cells <= 8000) {
+    const t0 = performance.now(), run = now => {
+      const p = Math.min(1, (now - t0) / 900);
+      info = paint(screen, safe, w, { p });
+      if (p < 1) requestAnimationFrame(run);
+    };
+    run(t0);
+  } else {
+    info = paint(screen, safe, w);
+    if (fx) screen.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
   }
-  for (const b of $('themes').children) {
-    const [a, bg, dim] = THEMES[b.dataset.theme];
-    b.setAttribute('aria-pressed', a === safe.accent && bg === safe.bg && dim === safe.dim);
+  reveal = false;
+  screen.classList.toggle('movable', !!info.caption);
+  const ping = $('ping');
+  ping.hidden = !info.today;
+  if (info.today) { ping.style.left = `calc(6px + (100% - 12px) * ${info.today.x})`; ping.style.top = `calc(6px + (100% - 12px) * ${info.today.y})`; }
+  headline(info.label);
+  $('sub').textContent = `${(info.pct * 100).toFixed(1)}% ${safe.view === 'habits' ? 'consistency' : 'elapsed'}`;
+  $('fill').style.width = info.pct * 100 + '%';
+  if (!mainOnly) {
+    for (const b of $('views').children) {
+      const c = b.firstChild;
+      paint(c, { ...safe, view: b.dataset.view, label: false }, b.clientWidth - 18);
+      c.style.width = '100%';
+      b.setAttribute('aria-pressed', b.dataset.view === safe.view);
+    }
+    for (const b of $('themes').children) {
+      const [a, bg, dim] = THEMES[b.dataset.theme];
+      b.setAttribute('aria-pressed', a === safe.accent && bg === safe.bg && dim === safe.dim);
+    }
   }
+  mainOnly = false;
   document.documentElement.style.setProperty('--accent', luminance(safe.accent) < 90 ? '#e8e6e1' : safe.accent);
   $('lifeBox').hidden = !['life', 'death'].includes(safe.view);
   $('habitBox').hidden = safe.view !== 'habits';
   $('capBox').hidden = !safe.label;
   $('today').textContent = safe.done.includes(Dots.key(new Date())) ? 'Done today ✓ (undo)' : 'Mark today done';
 }
-const luminance = hex => { const n = parseInt(hex.slice(1), 16); return .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255); };
 const update = () => { frame ||= requestAnimationFrame(render); };
-const change = patch => { Object.assign(cfg, patch); $('status').textContent = 'Preview only. Set as wallpaper to apply.'; update(); };
+const say = (text, kind = '') => { $('status').textContent = text; $('status').className = kind; };
+const fail = e => say(String(e.message || e).replace(/^.*Error: /, ''), 'err');
+// Caption edits only redraw the big preview; everything else refreshes the small ones too.
+function change(patch, fx) {
+  Object.assign(cfg, patch);
+  mainOnly = mainOnly || Object.keys(patch).every(k => CAPTION.includes(k));
+  if (fx) { reveal = true; mainOnly = false; }
+  say('Preview only. Set as wallpaper to apply.');
+  update();
+}
 const fill = () => { FIELDS.forEach(f => { $(f).value = cfg[f]; }); $('label').checked = cfg.label; };
 
-for (const [name, [a, bg, dim]] of Object.entries(THEMES)) {
+Object.entries(THEMES).forEach(([name, [a, bg, dim]], i) => {
   const b = document.createElement('button');
-  b.dataset.theme = name;
+  b.dataset.theme = name; b.style.animationDelay = i * 40 + 'ms';
   b.innerHTML = `<div class="swatch" style="background:${bg}"><i style="background:${a}"></i><i style="background:${a}"></i><i style="background:${dim}"></i></div>${name}`;
-  b.onclick = () => { change({ accent: a, bg, dim }); fill(); };
+  b.onclick = () => { change({ accent: a, bg, dim }, true); fill(); };
   $('themes').append(b);
-}
-for (const [view, name] of Object.entries(VIEWS)) {
+});
+Object.entries(VIEWS).forEach(([view, name], i) => {
   const b = document.createElement('button');
-  b.dataset.view = view;
+  b.dataset.view = view; b.style.animationDelay = 250 + i * 70 + 'ms';
   b.append(document.createElement('canvas'), name);
-  b.onclick = () => change({ view });
+  b.onclick = () => change({ view }, true);
   $('views').append(b);
-}
+});
+document.querySelectorAll('.scroll>*').forEach((el, i) => { el.style.animationDelay = i * 60 + 'ms'; });
 
 FIELDS.forEach(f => $(f).addEventListener('input', () => change({ [f]: $(f).value })));
 $('birth').max = Dots.key(new Date());
 ['birth', 'lifespan'].forEach(f => $(f).addEventListener('change', () => { cfg[f] = clean(cfg)[f]; fill(); update(); }));
 $('label').onchange = () => change({ label: $('label').checked });
-$('reset').onclick = e => { e.preventDefault(); change({ capX: null, capY: null }); };
+$('reset').onclick = () => change({ capX: null, capY: null });
 
 const point = e => {
   const r = $('screen').getBoundingClientRect();
@@ -142,34 +218,33 @@ const point = e => {
 };
 const limit = v => Math.min(.97, Math.max(.03, v));
 $('screen').onpointerdown = e => {
-  if (!caption) return;
-  const p = point(e), x = caption.x / scr.w, y = caption.y / scr.h;
+  if (!info.caption) return;
+  const p = point(e), x = info.caption.x / scr.w, y = info.caption.y / scr.h;
   if (Math.abs(p.x - x) > .25 || Math.abs(p.y - y) > .08) return;
   dragging = { dx: p.x - x, dy: p.y - y };
-  $('screen').setPointerCapture(e.pointerId);
+  $('screen').setPointerCapture(e.pointerId); $('screen').classList.add('drag');
 };
 $('screen').onpointermove = e => {
   if (!dragging) return;
   const p = point(e);
   change({ capX: limit(p.x - dragging.dx), capY: limit(p.y - dragging.dy) });
 };
-$('screen').onpointerup = $('screen').onpointercancel = () => { dragging = null; };
+$('screen').onpointerup = $('screen').onpointercancel = () => { dragging = null; $('screen').classList.remove('drag'); };
 
 $('today').onclick = async () => {
-  try { cfg.done = (await api.toggleToday()).done; update(); }
-  catch (e) { $('status').textContent = e.message.replace(/^.*Error: /, ''); }
+  try { cfg.done = (await api.toggleToday()).done; update(); } catch (e) { fail(e); }
 };
 $('go').onclick = async () => {
   const { done, ...rest } = clean(cfg);
-  $('go').disabled = true; $('status').textContent = 'Setting wallpaper…';
-  try { await api.save(rest); $('status').textContent = 'Wallpaper set'; }
-  catch (e) { $('status').textContent = e.message.replace(/^.*Error: /, ''); }
+  $('go').disabled = true; say('Setting wallpaper…');
+  try { await api.save(rest); say('Wallpaper set', 'ok'); } catch (e) { fail(e); }
   $('go').disabled = false;
 };
 
 api.get().then(c => {
-  scr = c.screen; cfg = clean(c); delete cfg.screen;
-  fill(); update();
+  scr = c.screen; document.body.dataset.platform = c.platform;
+  cfg = clean(c); delete cfg.screen; delete cfg.platform;
+  fill(); reveal = true; update();
   new ResizeObserver(update).observe($('stage'));
 });
 api.onChange(c => { if (cfg) { cfg.done = c.done; update(); } });

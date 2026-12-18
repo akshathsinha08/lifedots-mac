@@ -1,86 +1,102 @@
-# LifeDots 🔴
+<div align="center">
 
-A dot-grid wallpaper for your desktop — tracks habits, months, years, and your whole life in days. Built for **macOS**.
+<img src="build/icon.png" width="110" alt="LifeDots icon">
 
-Your life, visualized as dots on your wallpaper. Every dot is a day. See how many are past, today, missed, or still ahead.
+# LifeDots
+
+**Your life, one dot at a time — on your desktop wallpaper.**
+
+A small tray app for macOS and Windows that turns your year, month, habits or whole life into a grid of dots, and refreshes it every midnight.
+
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-17171b?style=flat-square)
+![Electron](https://img.shields.io/badge/Electron-33-17171b?style=flat-square&logo=electron&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-17171b?style=flat-square)
+
+<img src="screenshots/desktop.png" width="820" alt="LifeDots wallpaper on a desktop">
+
+</div>
 
 ---
 
-## 📸 Screenshots
+## Why
 
-| macOS | 
-| :---: |
-| ![LifeDots - Monsoon theme](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/life.png) |
-| ![LifeDots - Paper theme](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/paper.png) |
-| ![LifeDots wallpaper on desktop](https://raw.githubusercontent.com/akshathsinha08/lifedots-mac/main/screenshots/desktop.png) |
+An 80-year life is about 4,160 weeks. Seeing them as dots makes "I'll start next week" harder to say. LifeDots keeps that picture behind your windows, and it changes by one dot every day. Inspired by [mylifedots.com](https://mylifedots.com).
 
----
+## Features
 
-## 🚀 Quick Start
+| | |
+|---|---|
+| **Five views** | Year, Month, Life in weeks, Life in days, and Habits |
+| **Live preview** | A full-size preview in your screen's exact shape, plus a small preview of every view. What you see is what your wallpaper looks like |
+| **Themes** | Graphite, Emerald, Saffron, Monsoon, Gulmohar and Paper, or pick your own colours |
+| **Caption** | Resize, align, drag into place or hide the line of text |
+| **Habit tracking** | Tick "Done today" from the window or the tray menu |
+| **Stays current** | Updates at midnight and when your computer wakes from sleep |
+| **Lives in the tray** | Closing the window keeps it running; optional *Open at login* in installed builds |
 
-### Install
+<div align="center">
+<img src="screenshots/life.png" width="400" alt="Life in weeks"> <img src="screenshots/paper.png" width="400" alt="Paper theme">
+</div>
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
-nvm use 22          # use Node 22 (recommended)
+git clone https://github.com/akshathsinha08/lifedots-mac.git
+cd lifedots-mac
 npm install
 npm start
 ```
 
-### First run
+**macOS:** the first time you set a wallpaper, allow LifeDots to control *System Events* when asked. If you missed it, turn it on in *System Settings → Privacy & Security → Automation*.
 
-1. macOS will ask **"LifeDots wants to control "System Events"** — click **OK** (needed to set wallpaper)
+**Windows:** nothing to allow. Look for the dot-grid icon in the system tray (it may sit under the ^ arrow). Left-click opens the window, right-click opens the menu.
 
-### Quit the app
+## Build an installer
 
-- **macOS**: Click the `●` in the menu bar → **Quit**
+```bash
+npm run build
+```
 
----
+You get the installer for the system you build on, in `dist/`:
 
-## 🛠️ Development
+| System | Output |
+|---|---|
+| macOS | `LifeDots-1.1.0-arm64.dmg` (or `x64` on Intel Macs) |
+| Windows | `LifeDots Setup 1.1.0.exe` |
 
-### Available scripts
+## How it works
 
-| Command | Description |
-|---------|-------------|
-| `npm start` | Run app in development mode |
-| `npm run build` | Build for macOS (.dmg) |
+```mermaid
+flowchart LR
+  A[Settings window] -->|save| B[main.js]
+  B --> C[shared.js draws the dots]
+  C --> D[PNG at your screen size]
+  D -->|osascript on macOS, PowerShell on Windows| E[Desktop wallpaper]
+  F[Midnight timer and wake from sleep] --> B
+```
 
-### Build output
+`shared.js` holds all the drawing code and is used by both the window and the wallpaper, which is why the preview always matches the result.
 
-- **macOS**: `dist/LifeDots-1.0.0-arm64.dmg` (drag to Applications)
+```
+main.js      tray, window, schedule, sets the wallpaper
+shared.js    views, themes and drawing (used by preview and wallpaper)
+render.js    draws shared.js to a PNG file
+index.html   the settings window and its animations
+preload.js   safe bridge between the window and main.js
+```
 
-### First-time notes
+## Roadmap
 
-- On first launch, the app needs permission to change your wallpaper
-- The app draws a grid of dots representing your life view (year, month, habits, etc.)
-- Midnight each day, the wallpaper automatically updates to the next day
-- The window lets you change birth date, lifespan, colors, and view type
+- [ ] More than one habit
+- [ ] Per-monitor wallpapers
+- [ ] Linux support
 
----
+## Contributing
 
-## ✨ Features
+Bug reports and ideas are welcome in [Issues](https://github.com/akshathsinha08/lifedots-mac/issues).
 
-- Large live preview at your screen's shape, matching the wallpaper
-- Five view previews and six themes (plus custom colors)
-- Drag the caption to move it; reset it any time
-- Habit tracking: "Mark today done" in the window or the ● menu
+## License
 
----
-
-## 📦 Platform Notes
-
-macOS only for now. The app draws the PNG with `@napi-rs/canvas`, sets it with `osascript`, and refreshes at midnight and on wake. Drawing code lives in `shared.js`.
-
----
-
-## 📄 License
-
-MIT — free to use and modify.
-
----
-
-## 📬 Contact
-
-Created by [akshathsinha](https://github.com/akshathsinha08).
-
-Issues? Open a [GitHub Issue](https://github.com/akshathsinha08/lifedots-mac/issues).
+[MIT](LICENSE) © 2026 Akshath Sinha
